@@ -12004,6 +12004,7 @@ class ResizablePixmapItem(QGraphicsRectItem):
 
     def paint(self, painter, option, widget=None):
         # Rysowanie obrazka przeskalowanego dynamicznie do wymiarów rect()
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
         painter.drawPixmap(self.rect().toRect(), self.pixmap)
         
         # Jeśli obrazek jest zaznaczony, możemy narysować przerywaną ramkę
@@ -12073,7 +12074,12 @@ class EditorCanvas(QGraphicsView):
         self.bg_item.setZValue(-100)
         self.bg_pixmap = pixmap
         
-        self.setRenderHint(QPainter.RenderHint.Antialiasing)
+        # SmoothPixmapTransform = bilinear filtering when the view zooms/fits the
+        # image. Without it Qt uses nearest-neighbour -> blocky, "pixelated" look.
+        self.setRenderHints(QPainter.RenderHint.Antialiasing
+                            | QPainter.RenderHint.SmoothPixmapTransform
+                            | QPainter.RenderHint.TextAntialiasing)
+        self.bg_item.setTransformationMode(Qt.TransformationMode.SmoothTransformation)
         self.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
         
         # State
